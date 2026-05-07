@@ -4,33 +4,30 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import lombok.Data;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import org.nelson.orderapp.enums.UserRole;
+
+import java.time.LocalDateTime;
 
 
-@Data
+@Getter
+@Setter
 @RequiredArgsConstructor
 @Entity
 public class User {
     @Id
-    @GeneratedValue
-    private Long userId;
+    private String userId;
 
-    private String name;
+    private String userName;
+    private String userEmail;
     private String password;
+    private String phoneNumber;
     private String address;
-    private String email;
-
-    public User(String name, String password){
-        this.name = name;
-        this.password = password;
-    }
+    private UserRole role;
+    private LocalDateTime createdAt;
 
 
-    public User(String name, String password, String email) {
-        this.name = name;
-        this.password = password;
-        this.email = email;
-
-    }
 
 }

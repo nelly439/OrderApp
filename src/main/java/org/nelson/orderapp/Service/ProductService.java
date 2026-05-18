@@ -91,5 +91,18 @@ public class ProductService {
         productRepository.deleteById(productId);
     }
 
+    public List<ProductResponse> getProductByCategory(String category) {
+        return productRepository.findByCategory(category)
+                .stream()
+                .map(productMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<ProductResponse> searchProducts(String name){
+        return productRepository.findByNameContainingIgnoreCase(name)
+                .stream()
+                .map(productMapper::toResponse)
+                .collect(Collectors.toList());
+    }
 
 }

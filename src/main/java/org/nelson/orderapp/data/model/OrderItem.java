@@ -1,17 +1,13 @@
 package org.nelson.orderapp.data.model;
 
-import lombok.Getter;
-import lombok.Setter;
-
+import lombok.Data;
 import java.math.BigDecimal;
 
-@Getter
-@Setter
+@Data
 public class OrderItem {
     private String productId;
     private String productName;
     private int quantity;
-    private BigDecimal price;
+    private BigDecimal unitPrice;
     private BigDecimal subTotal;
-
 }

@@ -14,7 +14,7 @@ public class OrderMapper {
         response.setProductId(item.getProductId());
         response.setProductName(item.getProductName());
         response.setQuantity(item.getQuantity());
-        response.setPrice(item.getPrice());
+        response.setPrice(item.getUnitPrice());
         response.setSubTotal(item.getSubTotal());
         return response;
     }
@@ -22,12 +22,14 @@ public class OrderMapper {
     public OrderResponse toOrderResponse(Order order) {
         OrderResponse response = new OrderResponse();
         response.setOrderId(order.getOrderId());
+        response.setUserId(order.getUserId());
         response.setUserName(order.getUserName());
         response.setUserEmail(order.getUserEmail());
         response.setStatus(order.getStatus());
         response.setTotalPrice(order.getTotalPrice());
         response.setDeliveryAddress(order.getDeliveryAddress());
-        response.setDeliveryAddress(order.getDeliveryAddress());
+        response.setCreatedAt(order.getCreatedAt());
+        response.setUpdatedAt(order.getUpdatedAt());
         response.setItems(
                 order.getItems()
                         .stream()

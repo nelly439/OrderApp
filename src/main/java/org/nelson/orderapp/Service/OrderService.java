@@ -157,6 +157,7 @@ public class OrderService {
         order.setUpdatedAt(LocalDateTime.now());
         return orderMapper.toOrderResponse(orderRepository.save(order));
     }
+
     public List<OrderResponse> getUserOrders(String userEmail){
         User user = userRepository.findByUserEmail(userEmail)
                 .orElseThrow(()-> new UserNotFoundException("User not found"));

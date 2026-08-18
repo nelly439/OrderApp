@@ -13,11 +13,13 @@ import java.util.List;
 @Setter
 public class OrderResponse {
     private String orderId;
+    private String userId;
     private String userName;
     private String userEmail;
     private OrderStatus status;
     private List<OrderItemResponse> items;
     private BigDecimal totalPrice;
     private String deliveryAddress;
-    private LocalDateTime createAt;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

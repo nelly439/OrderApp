@@ -13,6 +13,7 @@ public class ProductMapper {
         response.setDescription(product.getDescription());
         response.setPrice(product.getPrice());
         response.setCategory(product.getCategory());
+        response.setQuantity(product.getQuantity());
         response.setAvailable(product.isAvailable());
         return response;
 

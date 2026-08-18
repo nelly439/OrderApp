@@ -38,7 +38,7 @@ public class JwtTokenProvider {
             getClaims(token);
             return true;
         }catch(Exception ex){
-            throw new RuntimeException("invalid token ");
+            return false;
         }
     }
     private Claims getClaims(String token) {

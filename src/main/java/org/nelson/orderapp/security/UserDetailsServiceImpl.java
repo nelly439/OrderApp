@@ -17,8 +17,8 @@ public class UserDetailsServiceImpl implements UserDetailsService{
     private final UserRepository userRepository;
 
     @Override
-    public UserDetails loadUserByUserEmail(String email) throws UsernameNotFoundException{
-        User user = userRepository.findByEmail(email)
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        User user = userRepository.findByUserEmail(email)
                 .orElseThrow(()-> new UsernameNotFoundException("User not found "));
 
         return org.springframework.security.core.userdetails.User
@@ -27,7 +27,6 @@ public class UserDetailsServiceImpl implements UserDetailsService{
                 .roles(user.getRole().name())
                 .build();
     }
-
 
 
 }

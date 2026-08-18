@@ -19,12 +19,13 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class ProductService {
+public class
+ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
 
     public ProductResponse createProduct(CreateProductRequest request) {
-        if(productRepository.existByName(request.getProductName())) {
+        if(productRepository.existsByProductName(request.getProductName())) {
             throw new ProductAlreadyExist("Product already exist");
         }
         Product product = new Product();
@@ -41,7 +42,7 @@ public class ProductService {
     }
 
     public List<ProductResponse> getAllProducts() {
-        return productRepository.findByAvailable()
+        return productRepository.findByIsAvailableTrue()
                 .stream()
                 .map(productMapper::toResponse)
                 .collect(Collectors.toList());
@@ -99,7 +100,7 @@ public class ProductService {
     }
 
     public List<ProductResponse> searchProducts(String name){
-        return productRepository.findByNameContainingIgnoreCase(name)
+        return productRepository.findByProductNameContainingIgnoreCase(name)
                 .stream()
                 .map(productMapper::toResponse)
                 .collect(Collectors.toList());

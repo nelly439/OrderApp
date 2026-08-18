@@ -1,11 +1,11 @@
 package org.nelson.orderapp.config;
 
 import lombok.Getter;
-import lombok.Value;
-import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
-
-@Configuration
+@Component
+@Getter
 public class JwtConfig {
 
     @Value("${jwt.secret}")
@@ -13,13 +13,4 @@ public class JwtConfig {
 
     @Value("${jwt.expiration}")
     private long expiration;
-
-    public String getSecret() {
-        return secret;
-    }
-
-    public  long getExpiration() {
-        return expiration;
-    }
-
 }

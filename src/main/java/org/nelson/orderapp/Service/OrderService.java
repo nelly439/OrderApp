@@ -34,9 +34,14 @@ public class OrderService {
     private final ProductService productService;
     private final OrderMapper orderMapper;
 
-    public Order createOrder(String userId){
-        User user = userRepository.findById(userId)
+    public Order createOrder(String userEmail){
+        User user = userRepository.findByUserEmail(userEmail)
                 .orElseThrow(()-> new UserNotFoundException("User not found"));
+
+        Optional<Order> existing = orderRepository.findByUserIdAndStatus(user.getUserId(), OrderStatus.DRAFT);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
 
         Order order = new Order();
         order.setUserId(user.getUserId());
@@ -45,14 +50,14 @@ public class OrderService {
         order.setItems(new ArrayList<>());
         order.setStatus(OrderStatus.DRAFT);
         order.setTotalPrice(BigDecimal.ZERO);
-        order.setCreateAt(LocalDateTime.now());
+        order.setCreatedAt(LocalDateTime.now());
 
 
         return orderRepository.save(order);
     }
 
-    public OrderResponse addItem(String userId, AddItemRequest request){
-        Order order = createOrder(userId);
+    public OrderResponse addItem(String userEmail, AddItemRequest request){
+        Order order = createOrder(userEmail);
 
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(()-> new ProductNotFoundException("Product not found "));
@@ -71,17 +76,17 @@ public class OrderService {
         if (items.isPresent()) {
             items.get().setQuantity(items.get().getQuantity() + request.getQuantity());
             items.get().setSubTotal(
-                    items.get().getPrice()
+                    items.get().getUnitPrice()
                             .multiply(BigDecimal.valueOf(items.get().getQuantity()))
             );
         }
         else{
             OrderItem item = new OrderItem();
             item.setProductId(request.getProductId());
-            item.setProductName(item.getProductName());
+            item.setProductName(product.getProductName());
             item.setQuantity(request.getQuantity());
-            item.setPrice(item.getPrice());
-            item.setSubTotal(item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+            item.setUnitPrice(product.getPrice());
+            item.setSubTotal(product.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
             order.getItems().add(item);
         }
         order.setTotalPrice(
@@ -90,12 +95,14 @@ public class OrderService {
                 .map(OrderItem::getSubTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
 
-        order.setUpdateAt(LocalDateTime.now());
+        order.setUpdatedAt(LocalDateTime.now());
         return orderMapper.toOrderResponse(orderRepository.save(order));
     }
 
-    public OrderResponse removeItem(String userId, String productId){
-        Order order = orderRepository.findByUserIdAndStatus(userId, OrderStatus.DRAFT)
+    public OrderResponse removeItem(String userEmail, String productId){
+        User user = userRepository.findByUserEmail(userEmail)
+                .orElseThrow(()-> new UserNotFoundException("User not found"));
+        Order order = orderRepository.findByUserIdAndStatus(user.getUserId(), OrderStatus.DRAFT)
                         .orElseThrow(()-> new ItemNotFoundException("Item not found"));
 
         order.getItems()
@@ -108,25 +115,29 @@ public class OrderService {
                         .reduce(BigDecimal.ZERO, BigDecimal::add)
 
         );
-        order.setUpdateAt(LocalDateTime.now());
+        order.setUpdatedAt(LocalDateTime.now());
         return orderMapper.toOrderResponse(orderRepository.save(order));
     }
 
-    public OrderResponse getDraftOrder(String userId){
-        Order order = orderRepository.findDraftByUser(userId)
+    public OrderResponse getDraftOrder(String userEmail){
+        User user = userRepository.findByUserEmail(userEmail)
+                .orElseThrow(()-> new UserNotFoundException("User not found"));
+        Order order = orderRepository.findByUserIdAndStatus(user.getUserId(), OrderStatus.DRAFT)
                 .orElseThrow(()-> new RuntimeException("No draft order found"));
         return orderMapper.toOrderResponse(order);
     }
 
-    public OrderResponse checkout(String userId, CheckoutRequest request){
-        Order order = orderRepository.findByUserIdAndStatus(userId, OrderStatus.DRAFT)
+    public OrderResponse checkout(String userEmail, CheckoutRequest request){
+        User user = userRepository.findByUserEmail(userEmail)
+                .orElseThrow(()-> new UserNotFoundException("User not found"));
+        Order order = orderRepository.findByUserIdAndStatus(user.getUserId(), OrderStatus.DRAFT)
                 .orElseThrow(()-> new RuntimeException("No active cart found"));
         if(order.getItems().isEmpty()){
             throw new ItemNotFoundException("Item is Empty");
         }
         order.setStatus(OrderStatus.PLACED);
         order.setDeliveryAddress(request.getDeliveryAddress());
-        order.setUpdateAt(LocalDateTime.now());
+        order.setUpdatedAt(LocalDateTime.now());
 
         return orderMapper.toOrderResponse(orderRepository.save(order));
     }
@@ -143,11 +154,13 @@ public class OrderService {
                 productService.restoreProductQuantity(item.getProductId(), item.getQuantity()));
 
         order.setStatus(OrderStatus.PLACED);
-        order.setUpdateAt(LocalDateTime.now());
+        order.setUpdatedAt(LocalDateTime.now());
         return orderMapper.toOrderResponse(orderRepository.save(order));
     }
-    public List<OrderResponse> getUserOrders(String userId){
-        return orderRepository.findByUserId(userId)
+    public List<OrderResponse> getUserOrders(String userEmail){
+        User user = userRepository.findByUserEmail(userEmail)
+                .orElseThrow(()-> new UserNotFoundException("User not found"));
+        return orderRepository.findByUserId(user.getUserId())
                 .stream()
                 .map(orderMapper::toOrderResponse)
                 .collect(Collectors.toList());
@@ -157,12 +170,19 @@ public class OrderService {
                 .orElseThrow(()-> new OrderNotFoundException("Order Not Found!!"));
         return orderMapper.toOrderResponse(order);
     }
+    public List<OrderResponse> getAllOrders(){
+        return orderRepository.findAll()
+                .stream()
+                .map(orderMapper::toOrderResponse)
+                .collect(Collectors.toList());
+    }
+
     public OrderResponse updateOrderStatus(String orderId, OrderStatus orderStatus){
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(()-> new OrderNotFoundException("Order Not Found!!"));
+                .orElseThrow(() -> new OrderNotFoundException("Order Not Found!!"));
 
         order.setStatus(orderStatus);
-        order.setUpdateAt(LocalDateTime.now());
+        order.setUpdatedAt(LocalDateTime.now());
         return orderMapper.toOrderResponse(orderRepository.save(order));
     }
 
